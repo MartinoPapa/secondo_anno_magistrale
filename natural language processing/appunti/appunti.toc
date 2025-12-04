@@ -1,0 +1,42 @@
+\contentsline {chapter}{\numberline {1}Introduction}{2}{}%
+\contentsline {section}{\numberline {1.1}Text Mining}{3}{}%
+\contentsline {section}{\numberline {1.2}Information Retrieval}{4}{}%
+\contentsline {section}{\numberline {1.3}Linguistic Preprocessing}{5}{}%
+\contentsline {section}{\numberline {1.4}Word tokenization}{5}{}%
+\contentsline {subsection}{\numberline {1.4.1}Normalization}{5}{}%
+\contentsline {subsection}{\numberline {1.4.2}Case folding}{5}{}%
+\contentsline {subsection}{\numberline {1.4.3}Stop Words}{6}{}%
+\contentsline {subsection}{\numberline {1.4.4}Stemming}{6}{}%
+\contentsline {subsection}{\numberline {1.4.5}Lemmatization}{6}{}%
+\contentsline {subsection}{\numberline {1.4.6}Characters (UNICODE)}{7}{}%
+\contentsline {subsection}{\numberline {1.4.7}Byte Pair Encoding: Token Learner}{7}{}%
+\contentsline {section}{\numberline {1.5}Basic Text Processing}{7}{}%
+\contentsline {subsection}{\numberline {1.5.1}Regular Expressions}{7}{}%
+\contentsline {subsection}{\numberline {1.5.2}Edit Distance}{7}{}%
+\contentsline {subsection}{\numberline {1.5.3}Wildcard queries}{8}{}%
+\contentsline {subsection}{\numberline {1.5.4}Spelling correction}{9}{}%
+\contentsline {paragraph}{Isolated words}{9}{}%
+\contentsline {paragraph}{Contex-sensitive correction}{9}{}%
+\contentsline {section}{\numberline {1.6}N-gram language models}{10}{}%
+\contentsline {paragraph}{Unigram model (n=1)}{10}{}%
+\contentsline {paragraph}{Bigram model (n=2)}{10}{}%
+\contentsline {paragraph}{N-gram models}{10}{}%
+\contentsline {subsubsection}{Estimating bigram probabilities}{10}{}%
+\contentsline {subsubsection}{Language modeling toolkits}{10}{}%
+\contentsline {subsection}{\numberline {1.6.1}Overfitting}{11}{}%
+\contentsline {subsubsection}{Add-one smoothing}{11}{}%
+\contentsline {subsubsection}{Backoff}{11}{}%
+\contentsline {subsubsection}{Interpolation}{11}{}%
+\contentsline {subsection}{\numberline {1.6.2}Evaluating language models}{11}{}%
+\contentsline {section}{\numberline {1.7}Text Classification}{12}{}%
+\contentsline {subsection}{\numberline {1.7.1}Naive Bayes Classifier}{12}{}%
+\contentsline {subsubsection}{Unknown words and stop words}{13}{}%
+\contentsline {subsection}{\numberline {1.7.2}Lexicons in sentiment classification}{13}{}%
+\contentsline {subsection}{\numberline {1.7.3}Word meaning and embeddings}{13}{}%
+\contentsline {subsubsection}{Sparse vs Dense word representation}{14}{}%
+\contentsline {subsection}{\numberline {1.7.4}Word2vec}{14}{}%
+\contentsline {paragraph}{Mathematical breakdown}{15}{}%
+\contentsline {paragraph}{Window size}{15}{}%
+\contentsline {subsection}{\numberline {1.7.5}Part of speech tagging}{15}{}%
+\contentsline {subsection}{\numberline {1.7.6}Named entities}{16}{}%
+\contentsline {section}{\numberline {1.8}Neural Language Models}{16}{}%

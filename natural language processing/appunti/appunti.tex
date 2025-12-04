@@ -1,0 +1,611 @@
+\documentclass[a4paper,11pt]{report}
+
+\usepackage{algorithm}        % For the floating algorithm environment
+\usepackage{algpseudocode}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsthm,amssymb}
+\usepackage{amsmath}  % enables \text{} in math mode
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+
+% Define theorem environments
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+
+% Document title and author
+\title{Natural Language Processing}
+\author{Martino Papa}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\chapter{Introduction}
+Natural Language Processing (NLP) is a field of artificial intelligence with a focus on automating the analysis, generation, and acquisition of human (“natural”) language.
+There are different levels of Linguistic Rappresentation:
+\begin{itemize}
+    \item \textbf{Discourse}: the study of language use and meaning across sentences and larger contexts.  
+    \item \textbf{Pragmatics}: the study of how context and speaker intention shape meaning in communication.  
+    \item \textbf{Semantics}: the study of the literal meaning of words and sentences independent of context.  
+    \item \textbf{Syntax}: the study of how words combine according to grammatical rules to form sentences.  
+    \item \textbf{Lexemes}: the basic units of meaning in a language representing sets of related word forms.  
+    \item \textbf{Morphology}: the study of the internal structure of words and how they are formed from morphemes. Morphemes are minimal meaning-bearing unit in a language (e.g. -s means plural).
+\end{itemize}
+The Morphology can be represented through two different approaches:
+\begin{itemize}
+    \item \textbf{Phonology}: the study of the sound systems of languages and how sounds function to convey meaning. Phonology is strictly related to \textbf{Phonetics}, which is the study of the physical properties of speech sounds
+    \item \textbf{Orthography}: the study of writing systems and conventions for representing spoken language in written.
+\end{itemize}
+Natural Language Processing can be a very tricky field, because of the following reasons. Input is likely to be noisy, it's difficult to obtain training data for each aspect, the mappings between levels are extremely complex,
+human language can be ambiguous and context-dependent.
+\begin{definition}[Model]
+    A model is an abstract, theoretical, predictive construct. It includes:
+    \begin{itemize}
+        \item a (partial) representation of the words;
+        \item a method for creating or recognizing words;
+        \item a system for reasoning about words.
+    \end{itemize} 
+\end{definition}
+NLP is very useful when it comes to deal with unstructured data, such as text documents, social media posts, emails, etc.
+\begin{definition}[Type of (big) Data]
+    There are different types of data:
+    \begin{itemize}
+        \item Structured data: highly organized and easily searchable data, often stored in databases (e.g., spreadsheets, SQL databases).
+        \item Unstructured data: lacks a predefined format or organization, making it more challenging to analyze (e.g., text documents, images, videos).
+        \item Semi-structured data: contains elements of both structured and unstructured data, often with some organizational properties (e.g., XML files, JSON files).
+    \end{itemize}
+\end{definition}
+\begin{definition}[Information Retrieval]
+Information Retrieval (IR) deals with the storage, representation and retrieval of documents. It's traditionally focused on textual documents and can give Exact matches (e.g. boolean query, text search) or Inexact matches (e.g. probabilistic, proximity queries).
+\end{definition}
+\section{Text Mining}
+The goal of Text Mining is to extract meaningful information from natural language text. Comparedwith the kind of data stored in databases, text is not structured, and 
+sometimes ambiguous. 
+
+Like for \textbf{Data Mining} the goal of Text Mining is to find patterns, yet there are a few differences between those two. In Data Mining
+actionable patterns allow to make predictions on new data from the same source and the performance can be measured by counting successes and failures (Accuracy,Precision,Recall etc.);
+in Text Mining applications are more related to one specific domain and it could be difficult to find fair and objective measures of success.
+
+Text Mining and Information Retrieval share the same \textbf{text normalization pipline} which works considering the input as textual data and not language. They use the concept of \textbf{bag of words} document representation.
+\begin{definition}[Bag of Words]\label{bag}
+    A model in Natural Language Processing and Text Mining that represents a document $d$ as a vector 
+    \[
+    \mathbf{v}_d = (w_1, w_2, \dots, w_V)
+    \]
+    where $V$ is the size of the vocabulary and $w_i$ denotes the weight (or presence if it's binary) of the $i$-th word in $d$.
+    This representation ignores word order and syntactic structure, focusing solely on word occurrence and frequency.
+\end{definition}
+\noindent
+Text Mining is a vaste field covering the following tasks:
+\begin{itemize}
+    \item \textbf{Mining Plain Text}:
+    \begin{itemize}
+        \item Extracting information for human consumption:
+        \begin{itemize}
+            \item text summarization
+            \item document / Information Retrieval
+        \end{itemize}
+        \item Assessing document similarity:
+        \begin{itemize}
+            \item text categorization
+            \item document clustering
+            \item language identification
+            \item author identification
+            \item keyword identification
+        \end{itemize}
+        \item Extracting structured information:
+        \begin{itemize}
+            \item entity extraction
+            \item information extraction
+        \end{itemize}
+    \end{itemize}
+    \item \textbf{Mining Structured Text}:
+    \begin{itemize}
+        \item Wrapper Induction: algorithm that automatically generates a set of rules (\textit{wrapper}) that can identify and extract the relevant information from new, unseen documents.
+        \item Document clustering with links.
+        \item Determining “authority” of Web documents.
+    \end{itemize}
+\end{itemize}
+
+\section{Information Retrieval}
+Information retrieval (IR) is finding material (usually documents) of an unstructured nature
+(usually text) that satisfies an information need from within large collections (usually
+stored on computers).
+
+Information Retrieval uses index terms to make the queries. An index term can be a \textbf{keyword} or one group of words selected from the user. The usage of index terms allows to reduce the search space at the cost of some lost of information due to the fact that we are not exploring the full text but only a part of it.
+
+In IR the documents are represented with the Bag of Words model (Def. \ref{bag}). There are multiples ways of choosing the weights of each word in the vector.
+\begin{definition}[Boolean Model]
+    In the Boolean model, each document is represented as a binary vector where each dimension corresponds to a term in the vocabulary. The weight of each term is either 1 (if the term is present in the document) or 0 (if the term is absent).
+\end{definition}
+The boolean model allows to perform exact matching queries using logical operators such as AND, OR, and NOT; it has accurate semantics and clear formalism. On the other hand though the retrieval is based on binary decisions \textbf{without partial match}, there's no ordering of documents (I can only tell if they're similar or not) and it often retrives too few or too many documents for a given query.
+\begin{definition}[Vectorial Space Model]
+    In the Vectorial Space Model, each document is represented as a vector in a multi-dimensional space where each dimension corresponds to a term in the vocabulary. The weight of each term can be determined using various schemes, such as term frequency (TF), inverse document frequency (IDF), or a combination of both (TF-IDF).
+\end{definition}
+\begin{definition}[TF-IDF (Term Frequency-Inverse Document Frequency)] Is a weighting scheme used in information retrieval and text mining to evaluate the importance of a term in a document relative to a collection of documents (corpus). The TF-IDF weight for a term $t$ in a document $d$ is calculated as:
+    \[
+        \text{TF-IDF}(t, d) = \text{TF}(t, d) \times \text{IDF}(t)
+    \]
+    where:
+    \begin{itemize}
+        \item $\text{TF}(t, d)$ is the term frequency of term $t$ in document $d$, typically calculated as the number of times $t$ appears in $d$ divided by the total number of terms in $d$.
+        \[
+            \text{TF}(t, d) = \frac{f_{t,d}}{\max_{t' \in d} f_{t',d}}
+        \]
+        where \(f_{t,d}\) is the frequency of term t in document d.
+        \item $\text{IDF}(t)$ is the inverse document frequency of term $t$, calculated as:
+        \[
+        \text{IDF}(t) = \log\left(\frac{N}{n_t}\right)
+        \]
+        where $N$ is the total number of documents in the corpus and $n_t$ is the number of documents containing term $t$.
+    \end{itemize}
+\end{definition}
+\begin{definition}[Cosine Similarity]
+    Cosine Similarity is a measure of similarity between two non-zero vectors of an inner product space that measures the cosine of the angle between them. It is commonly used in information retrieval and text mining to compare documents represented as vectors in a multi-dimensional space.
+    
+    The cosine similarity between two vectors \(A\) and \(B\) is calculated as:
+    \[
+    \text{Cosine Similarity}(A, B) = \frac{A \cdot B}{\|A\| \|B\|}
+    \]
+    where:
+    \begin{itemize}
+        \item \(A \cdot B\) is the dot product of vectors \(A\) and \(B\).
+        \item \(\|A\|\) and \(\|B\|\) are the magnitudes (norms) of vectors \(A\) and \(B\), respectively.
+    \end{itemize}
+    The result ranges from -1 to 1, where 1 indicates that the vectors are identical, 0 indicates orthogonality (no similarity), and -1 indicates opposite directions.
+\end{definition}
+
+\section{Linguistic Preprocessing}
+Untill now our assumption were that we could “machine-read” every document. In reality we will need to deal with different types of languages, formats and characters sets for each document.
+Sometimes even a single document can contain different languages and formats (e.g. an english email with a french pdf attachment).
+\begin{definition}[Word]
+    Adelimited string of characters as it appears in the text.
+\end{definition} 
+\begin{definition}
+    [Term] A “normalized word”; an equivalence class of words.
+\end{definition}
+\begin{definition}
+    [Token] An instance of a word or term occurring in a document.
+\end{definition}
+\begin{definition}
+    [Type] An equivalence class of tokens.
+\end{definition}
+For example a tokenization for the input “Friends, Romans, countrymen. So let it be with Caesar ...” could be “ friend roman countryman so caesar ...”.
+
+\section{Word tokenization}
+Every NLP task needs to do text normalization, segmentizing and tokenizing words, normalizing word formats, segmenting sentences. Modern NLP approaches consider tokens that do not correspond to words.
+\subsection{Normalization}
+To allow query-document match it's important to “normalize” words in indexed text as well as query terms into the same form (e.g. “USA should match to “U.S.A.”). Often this process implicitly defines \textbf{equivalence classes} of terms.
+\\ An alternative is to apply \textbf{asymetric expansion} which is designed to handle the semantic ambiguity between a common noun and a proper noun that share the same root (e.g. “window \(\rightarrow\) window, windows” and “Windows \(\rightarrow\) Windows, windows”). This approach is more powerful but less efficient.
+\subsection{Case folding}
+Consists in converting all characters to lower case. Even though this can lead to a loss of information (e.g. “US” vs “us”) it's often used since it allows to reduce the vocabulary size. Another reason to use case folding is that users often do not respect capitalization rules when writing queries.
+\subsection{Stop Words}
+Stop Words are very common words that are often filtered out before processing the text. Examples of stop words include “the”, “is”, “in”, “and”, etc. The main reason to remove stop words is that they usually do not carry significant meaning and can add noise to the analysis. Older IR systems used to remove stop words to reduce the size of the index and improve retrieval efficiency. However, modern systems often retain stop words as they can be important for understanding the context and meaning of a query (the stop words will have low \textit{idf} anyhow).
+\subsection{Stemming}
+Stemming is the process of reducing a word to its root or base form (stem) by removing suffixes and prefixes (e.g.  “automate, automatic, automation” all reduce to “automat”). Stemming is a heuristic process that may not always produce valid words, but it helps in grouping related words together for analysis.
+
+There are different stemming methods, the most common algorithms are thinked for the english language. A famous one is the \textit{Porter algorithm}:
+{\tiny \begin{itemize}
+    \item \textbf{Step 1: Plurals and Past Participles}
+    \begin{itemize}
+        \item Deals with plurals and verbal endings like \texttt{-ed} or \texttt{-ing}.
+        \item \textbf{1a (Plurals):} $\text{SSES} \to \text{SS}$ (e.g., "caresses" $\to$ "caress"), $\text{IES} \to \text{I}$ (e.g., "ponies" $\to$ "poni"), $\text{S} \to \epsilon$ (e.g., "cars" $\to$ "car").
+        \item \textbf{1b (Verbal Endings):} $(m>0) \text{ED} \to \epsilon$ (e.g., "agreed" $\to$ "agree"), $(m>0) \text{ING} \to \epsilon$ (e.g., "running" $\to$ "run").
+        \item \textbf{1c (Cleanup):} If 1b ran, this step cleans up, e.g., $\text{AT} \to \text{ATE}$ ("inflated" $\to$ "inflat" $\to$ "inflate") or removes double consonants ("running" $\to$ "runn" $\to$ "run").
+    \end{itemize}
+
+    \item \textbf{Step 2: Common Suffixes}
+    \begin{itemize}
+        \item Maps longer, common suffixes to shorter "root" forms.
+        \item This step requires the stem's measure ($m$) to be greater than 0.
+        \item \textbf{Examples:}
+        \begin{itemize}
+            \item $\text{ATIONAL} \to \text{ATE}$ (e.g., "relational" $\to$ "relate")
+            \item $\text{TIONAL} \to \text{TION}$ (e.g., "conditional" $\to$ "condition")
+            \item $\text{IZATION} \to \text{IZE}$ (e.g., "generalization" $\to$ "generalize")
+        \end{itemize}
+    \end{itemize}
+    
+    \item \textbf{Step 3: Noun/Adjective Suffixes}
+    \begin{itemize}
+        \item Handles another set of common suffixes, also conditional on $m > 0$.
+        \item \textbf{Examples:}
+        \begin{itemize}
+            \item $\text{ICATE} \to \text{IC}$ (e.g., "triplicate" $\to$ "triplic")
+            \item $\text{AL} \to \epsilon$ (e.g., "formal" $\to$ "form")
+            \item $\text{NESS} \to \epsilon$ (e.g., "goodness" $\to$ "good")
+        \end{itemize}
+    \end{itemize}
+    
+    \item \textbf{Step 4: Final Suffix Removal}
+    \begin{itemize}
+        \item An aggressive step that removes a final set of suffixes.
+        \item This step requires the measure to be \textbf{greater than 1} ($m > 1$) to protect short words.
+        \item \textbf{Examples:}
+        \begin{itemize}
+            \item $\text{ANCE} \to \epsilon$ (e.g., "allowance" $\to$ "allow")
+            \item $\text{MENT} \to \epsilon$ (e.g., "replacement" $\to$ "replace")
+            \item $\text{ER} \to \epsilon$ (e.g., "wander" $\to$ "wand")
+        \end{itemize}
+    \end{itemize}
+    
+    \item \textbf{Step 5: Final Cleanup}
+    \begin{itemize}
+        \item A last cleanup phase dealing with a final \texttt{-e} or \texttt{-ll}.
+        \item \textbf{5a:} Removes a final \texttt{-e} if $m > 1$, or if $m=1$ and the stem is not CVC (consonant-vowel-consonant). (e.g., "probate" $\to$ "probat").
+        \item \textbf{5b:} If $m > 1$ and the word ends in a double consonant (e.g., \texttt{-ll}), it removes the last letter. (e.g., "controller" $\to$ "control").
+    \end{itemize}
+\end{itemize}
+}
+In general stemming algorithms are fast and simple to implement, they reduce the size of the index and improve recall. On the other hand they can be imprecise (e.g. “universe” and “university” both reduce to “univers”) and sometimes stems are not real words.
+\subsection{Lemmatization}
+Consists in reducing a word to its base or dictionary form (lemma). For example, the words “running”, “ran”, and “runs” would all be reduced to the lemma “run”. Lemmatization takes into account the context and the part of speech of the word, making it more accurate than stemming.
+\subsection{Characters (UNICODE)}
+Unicode is a method for encoding, representing, and handling text expressed in most of the world's writing systems.Unicode supports a wide range of characters, including letters, digits, symbols, and emojis from various languages and scripts. Differently from ASCII (American Standard Code for Information Exchange), which uses 7 bits to represent characters (128 characters), Unicode can use up to 32 bits, allowing for over a million unique code points.
+
+UTF-8 (Unicode Transformation Format - 8-bit) is a variable-length character encoding for Unicode that uses one to four bytes to represent each character. This combines the efficiency of ASCII (where the first 128 characters are represented using a single byte) with the ability to encode all Unicode characters.
+\subsection{Byte Pair Encoding: Token Learner}
+The idea here is to use data to decide how to tokenize text instead of using pre-defined rules. \textit{Byte Pair Encoding (BPE)} is a simple form of data compression that iteratively replaces the most frequent pair of bytes in a sequence with a single, unused byte. In NLP, BPE is adapted to work with characters or subwords instead of bytes.
+\begin{algorithm}
+\caption{Byte Pair Encoding (BPE) Tokenization}\label{alg:bpe}
+\begin{algorithmic}[1] % The number tells where line numbering starts
+    \Require Strings $C$, Number of merges $k$
+    \Ensure Vocabulary $V$
+    \State{\(V \leftarrow\) all unique characters in \(C\)}
+    \For{\(i = 1\) to \(k\)}
+        \State{Count frequency of all adjacent tokens pairs in \(C\)}
+        \State{\((t_L, t_R) \leftarrow\) most frequent pair of adjacent tokens}
+        \State{\(t_\text{new} \leftarrow t_L + t_R\) \Comment{Concatenate tokens}}
+        \State{\(V \leftarrow V + t_\text{new}\) } \Comment{Update vocabulary}
+        \State{Replace all occurrences of \((t_L, t_R)\) in \(C\) with \(t_\text{new}\)}
+    \EndFor
+    \State \Return $V$
+\end{algorithmic}
+\end{algorithm}
+\section{Basic Text Processing}
+\subsection{Regular Expressions}
+Regular expressions (\textbf{regex} or regexp) are sequences of characters that form a search pattern. They are used for pattern matching within strings, allowing for complex search and manipulation operations. Regular expressions are widely used in text processing tasks such as searching, replacing, and validating strings.
+A brief summary of common regex symbols is provided in Table \ref{tab:regex}.
+
+\begin{table}[!h]
+\centering
+\caption{Summary of Common Regular Expression Symbols}
+\label{tab:regex}
+\begin{tabular}{>{\ttfamily}l p{10cm}}
+\toprule
+\textbf{Symbol} & \textbf{Description} \\
+\midrule
+. & Matches any single character except newline. \\
+\textbackslash d & Matches any digit (equivalent to [0--9]). \\
+\textbackslash D & Matches any non-digit character. \\
+\textbackslash w & Matches any word character (letters, digits, underscore). \\
+\textbackslash W & Matches any non-word character. \\
+\textbackslash s & Matches any whitespace character (space, tab, newline). \\
+\textbackslash S & Matches any non-whitespace character. \\
+\textasciicircum & Matches the start of a line or string. \\
+\$ & Matches the end of a line or string. \\
+\textasteriskcentered & Matches 0 or more occurrences of the preceding element. \\
++ & Matches 1 or more occurrences of the preceding element. \\
+? & Matches 0 or 1 occurrence of the preceding element. \\
+\{n\} & Matches exactly \textit{n} occurrences. \\
+\{n,\} & Matches \textit{n} or more occurrences. \\
+\{n,m\} & Matches between \textit{n} and \textit{m} occurrences. \\
+{[\,]} & Character class — matches any single character inside the brackets. \\
+{[\textasciicircum\,]} & Negated character class — matches any character \textit{not} inside. \\
+( ) & Capturing group — groups expressions and captures the match. \\
+| & Alternation — logical OR between expressions. \\
+\textbackslash & Escapes a special character to match it literally. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Edit Distance}
+The edit distance between two strings is defined as the minimum cost of the operations required to transform one string into the other. The alawed operations are:
+\begin{itemize}
+    \item \textbf{Insertion}: adding a character to the string.
+    \item \textbf{Deletion}: removing a character from the string.
+    \item \textbf{Substitution}: replacing one character with another.
+    \item \dots
+\end{itemize}
+Let \(X,Y\) be the two strings of lengths \(m,n\) respectively. The edit distance \(d(i,j)\) between the first \(i\) characters of \(X, X_i = <x_1, \dots, x_i>\) and the first \(j\) characters of \(Y, Y_i = <y_1, \dots, y_j>\) can be computed using the following recurrence relation:
+\[
+    c[i,j] = \min \begin{cases}
+        c[i-1,j] + \text{cost}(\text{deletion}) \\
+        c[i,j-1] + \text{cost}(\text{insertion}) \\
+        c[i-1,j-1] + \text{cost}(\text{substitution}) \quad \text{if } x_i \neq y_j \\
+        c[i-1,j-1] \quad \text{if } x_i = y_j
+    \end{cases}
+\]
+\subsection{Wildcard queries}
+A wildcard query is a type of search that uses special placeholder characters to represent one or more unknown characters in a word. This allows you to find variations of a term, handle spelling uncertainties, or search for patterns rather than an exact word.
+
+For example the asterisk \textit{*} represents zero or more characters. \textit{mon*} will match any term beginning with \textit{mon}. This function is implemented using a B-tree. To allow searching \textit{*mon}, the terms ending with \textit{mon} we will mantain an additional tree of terms contained backwards. We can also implement \textit{mon*y} by intersecating the results of \textit{mon*} and \textit{*y}.
+
+Alterntivly we can use a \textbf{permutem index}, the idea is to rotate the wildcard query, so that the * occurs at the end and store all of those rotations into a dictionary. 
+The problem with this approach is that it quaduprles the size of the dictionary (e.g. \textit{hello} becomes \textit{hello\$}, \textit{ello\$h}, \textit{llo\$he}, \textit{lo\$hel}, \textit{o\$hell}, \textit{\$hello}).
+
+A better approach is to use a \textbf{k-gram index}, which is an index of all substrings of length \(k\) (called k-grams) that appear in the terms of a dictionary. For example, for \(k=2\), \textit{april} becomes \{\$a, ap, pr, ri, il, l\$ \}. To process a wildcard query like \textit{ap*il}, we can break it down into its k-grams: \{\$a, ap, il, l\$ \}. We then retrieve the posting lists for each k-gram and intersect them to find terms that match the wildcard pattern.  
+\subsection{Spelling correction}
+Spelling correction is the process of identifying and correcting misspelled words in a text. There are two principal uses:
+\begin{itemize}
+    \item suggest queries to the user;
+    \item correct documents with typos.
+\end{itemize}
+The general philosophy of information retrieval is usually to not change documents but focusing on optimizing the query-document match.
+Spelling correction can be implemented using two different approaches:
+\begin{itemize}
+    \item \textit{Isolated words}, which considers each word independently. It uses a dictionary of correctly spelled words and suggests corrections based on edit distance or frequency of occurrence. It cannot find exchanged words (e.g. \textit{tree} \(\leftrightarrow\) \textit{three}).
+    \item \textit{Contex-sensitive correction}, which looks at the surrounding words to determine the correct spelling. It can use language models to predict the most likely word based on context. This approach can handle homophones and commonly confused words.
+\end{itemize}
+\paragraph{Isolated words} It can be implemented using a Webster's english dictionary or by using all the words in the web (including errors!). The \textit{distance} between the misspelled word and the candidate corrections can be mesured with
+\begin{itemize}
+    \item edit distance (Levenshtein distance);
+    \item weighted edit distance;
+    \item k-gram overlap (e.g. Jaccard similarity).
+\end{itemize}
+K-gram overlap works as follows. Given a misspelled word \(w\), we first generate its k-grams. For each k-gram, we retrieve the posting list of words containing that k-gram from the k-gram index. We then count the number of shared k-grams between \(w\) and each candidate word in the posting lists. Finally, we rank the candidate words based on the number of shared k-grams and suggest the top candidates as corrections.
+
+The similarity between the misspelled word and candidate corrections can be calculated using the Jaccard similarity coefficient:
+\[
+\text{Jaccard}(A, B) = \frac{|A \cap B|}{|A \cup B|}
+\]
+where \(A\) and \(B\) are the sets of k-grams for the misspelled word and the candidate correction, respectively.
+\paragraph{Contex-sensitive correction} This approach tries to fix errors by considering the context in which a word appears. For example the sentences
+“an asteroid fell \textbf{form} the sky”. Since \textit{form} is a real word, an isolated-word corrector would not flag it as an error, we need to find another approach.
+
+A possible, although very expensive, solution is to try every possible world in the dictionary and choose the one that maximizes the probability of the sentence. 
+Despite this would work, it's computationally infeasible for large vocabularies. For this reason context-sensitive correction is usually performed by \textbf{Language models}.
+
+\section{N-gram language models}
+Probabilistic language models are statistical models that assign a probability to a sentence. That probability can be used to predict the next word in a sequence, to correct spelling errors and to perform speech recognition.
+
+Let \(W = w_1, \dots, w_n\) a sentence. \(P(W) = P(w_1,\dots, w_n)\) is the probability of the sentence. A related task is to compute the probability of the next word given the previous ones. \(P(w_5 | w_1, \dots, w_4)\).
+
+A model that computes \(P(W)\) or \(P(w_i | w_1, \dots, w_{i-1})\) is called a \textbf{language model (LM)}. To compute \(P(W)\) we can use the chain rule:
+\begin{eqnarray}
+    P(W) = \prod_{i} P(w_i | w_1, \dots, w_{i-1})
+\end{eqnarray} 
+This can be simplified using the \textbf{Markov assumption}, which states that the probability of a word depends only on a limited number of preceding words. In an n-gram model, we assume that the probability of a word depends only on the previous \(n-1\) words. 
+\paragraph{Unigram model (n=1)}. In a unigram model, each word is assumed to be independent of the others. 
+\begin{equation}
+    P(W) = \prod_{i} P(w_i)
+\end{equation}
+This doesn't make sense; sentences generated with this model would be just a random collection of words.
+\paragraph{Bigram model (n=2)}. In a bigram model, the probability of each word depends only on the previous word.
+\begin{equation}
+    P(W) = \prod_{i} P(w_i | w_{i-1})  
+\end{equation}
+This model captures some local dependencies between words, but it still has limitations in capturing longer-range dependencies. Words will be adequate to the previous one, but not to the overall sentence.
+\paragraph{N-gram models}. In an n-gram model, the probability of each word depends on the previous \(n-1\) words.
+\begin{equation}
+    P(W) = \prod_{i} P(w_i | w_{i-(n-1)}, \dots, w_{i-1})
+\end{equation}
+This model can capture more context and dependencies between words, but it also requires more data to estimate the probabilities accurately.
+\subsubsection{Estimating bigram probabilities}
+The probability \(P(w_i | w_{i-1})\) can be estimated from a training corpus using maximum likelihood estimation (MLE):
+\begin{equation}
+    P(w_i | w_{i-1}) = \frac{\text{count}(w_{i-1}, w_i)}{\text{count}(w_{i-1})}
+\end{equation}
+\subsubsection{Language modeling toolkits}
+\begin{itemize}
+    \item SRILM http://www.speech.sri.com/projects/srilm/
+    \item KenLM https://kheafield.com/code/kenlm/
+    \item Google Book N-grams https://books.google.com/ngrams
+\end{itemize}
+\subsection{Overfitting}
+N-grams work well for word prediction only if they can model all the sequences of words in the text corpus and if similar problems occur in different machine learning settings. 
+
+In real applications often this is not the case, for this reason we need to train robus models that generalize. One common problem is \textbf{zeros}; this occurs when in the test set there is a sequence of words that is correct but it never appened in the training set. To solve this problem we can use \textbf{smoothing} techniques.
+\subsubsection{Add-one smoothing}
+The simpliest smoothing technique is \textbf{add-one smoothing} (or Laplace smoothing). It consists in adding one to each count when estimating probabilities. For bigrams this means:
+\begin{equation}
+    P(w_i | w_{i-1})_{\text{Add1}} = \frac{\text{count}(w_{i-1}, w_i) + 1}{\text{count}(w_{i-1}) + V}
+\end{equation}
+Add-1 is not a good smoothing technique, since it adds too much probability mass to unseen events, especially when the vocabulary size \(V\) is large. It's only used in domains where the number of zeros isn't too big.
+\subsubsection{Backoff}
+We will start by considerning n-grams with \(n >>\) and then progressivly reduce \(n\) until the number of zeros is acceptable.
+\subsubsection{Interpolation}
+In Interpolation we combine the probabilities from different n-gram models. For example, in a trigram model with interpolation, we can combine the trigrams, bigram and unigram probabilities:
+\begin{equation}
+    P(w_i | w_{i-2}, w_{i-1}) = \lambda_3 P(w_i | w_{i-2}, w_{i-1}) + \lambda_2 P(w_i | w_{i-1}) + \lambda_1 P(w_i)
+\end{equation}
+To find the optimal values of \(\lambda_1, \lambda_2, \lambda_3\) we will need a validation set.
+\subsection{Evaluating language models}
+Usually the best way to compare two models \(A, B\) is to put each model in a real task, get their scores and compare the abtained accuracies. Theoretically it should address end-to-end tasks (\textit{Extrinsic evaluation}) and not measure sub-tasks (\textit{Intrinisic evaluation}). However this is not always possible.
+\begin{definition}[Perplexity]
+    Perplexity is a mesure of probability of a sentence normilzed by its number of words. Let \(W = (w_1, \dots, w_n)\) a sentence.
+    \begin{equation}
+        \text{Perplexity}(W) \doteq P(w_1,\dots,w_n)^{-}\frac{1}{n} = \sqrt[n]{\frac{1}{P(w_1,\dots,w_n)}}
+    \end{equation}
+    The lower the perplexity of a model on the data, the better the model.
+    Using the chain rule this becomes
+    \begin{equation}
+        \text{Perplexity}(W) = \sqrt[n]{\prod_{i=1}^{n} \frac{1}{P(w_i | w_1, \dots, w_{i-1})}}
+    \end{equation}
+    Perplexity is a form of \textit{Intrinisic evaluation}.
+\end{definition}
+\section{Text Classification}
+Text Classification takes a \textit{document} \(d\), a \textbf{fixed} set of \textit{classes} \(\mathcal{C} = \{c_1, \dots, c_n\}\) and predicts a class \(c \in \mathcal{C}\) for \(d\). Its main applications are
+\begin{itemize}
+    \item Sentiment analysis
+    \item Spam detection
+    \item Authorship identification / Language Identification
+    \item Assigning subject categories, topics, or genres
+\end{itemize}
+The simplest approach is using Hand-Coded rules (e.g. \textit{It's spam if contains “you have been selected”}). If implemented by experts this approach can be very accurate, albait expensive to build and maintain.
+
+Another approach is to use \textbf{Supervised Classifiers}. The idea is to use a labeled training set \(\{(d_1, c_1), \dots, (d_m, c_m)\}\) to learn a classifier that can predict the class of new documents. An example of Supervised Classifier is the \textbf{Naive Bayes Classifier}.
+\subsection{Naive Bayes Classifier}
+With this approach we want to compute the probability of each class given the document and choose the class with the highest probability. 
+Documents are represented as \textit{bag of words} and the probability for a document \(d\) to belong to class \(c\) is computed using the Bayes theorem:
+\begin{equation}
+    P(c | d) = \frac{P(c) P(d | c)}{P(d)}
+\end{equation}
+The goal is to find the class \(c^*\) that maximizes \(P(c | d)\):
+\begin{equation}
+    c^* = \arg\max_{c \in \mathcal{C}} P(c | d) = \arg\max_{c \in \mathcal{C}} \frac{P(c) P(d | c)}{P(d)}
+\end{equation}
+Since \(P(d)\) is constant for all classes, we can simplify this to:
+\begin{equation}
+    c^* = \arg\max_{c \in \mathcal{C}} P(c) P(d | c)
+\end{equation}
+Since the document is represented as a set of features \(x_1, \dots, x_n\) (in bag of words each corrisponding to a word), we have 
+\begin{equation}
+    P(d|c) = P(x_1, x_2, \dots, x_n | c)
+\end{equation}
+This would mean having a \textbf{huge number of parameters} \(O(|\mathcal{X}|^n |\mathcal{C}|)\), where \(|\mathcal{X}|\) is the number of possible values for each feature.
+This would require an impractical amount of training data to estimate all the parameters accurately.
+
+To simplify the computation, we make the \textbf{naive} assumption that the features are conditionally independent given the class. With this assumption, we can factor the joint probability as:
+\begin{equation}
+    P(x_1, x_2, \dots, x_n | c) = \prod_{i=1}^{n} P(x_i | c)
+\end{equation}
+this simplifies our problem to the computation of
+\begin{equation}
+    c^* = \arg\max_{c \in \mathcal{C}} P(c) \prod_{i=1}^{n} P(x_i | c)
+\end{equation}
+Using logarithms to avoid numerical underflow, and maximum likelihood estimation to estimate the probabilities from the training data, we have:
+\begin{equation}
+    c^* = \arg\max_{c \in \mathcal{C}}\left( \log P(c) + \sum_{i=1}^{n} \log P(x_i | c)\right)
+\end{equation}
+\begin{equation}
+    P(c) = \frac{\text{count}(c)}{m}, \; \forall c \in \mathcal{C}
+\end{equation}
+\begin{equation}
+    P(x_i | c) = \frac{\text{count}(x_i, c)}{\sum_{x \in \mathcal{X}} \text{count}(x,c)}, \; \forall x_i \in \mathcal{X}, c \in \mathcal{C}
+\end{equation}
+where \(m\) is the total number of training examples.
+\subsubsection{Unknown words and stop words}
+Unknown words are words that appear in the test set but not in the training set (Out of vocabulary). The simplest solution is to ignore them, but this can lead to loss of important information. A better approach BPE (Byte-Pair Encoding), an algorithm used in LLM which consists in breaking down words into smaller subword units. On the other hand stop words are very common words that usually do not carry significant meaning. They can be removed from the documents before classification to reduce noise and improve performance although modern systems often retain them.
+\subsection{Lexicons in sentiment classification}
+If there are too few labeled data, we can use lexicons to perform sentiment classification. A lexicon is a dictionary of words associated with their sentiment polarity (positive, negative, neutral). The idea is to analyze the words in a document and aggregate their sentiment scores to determine the overall sentiment of the document. 
+
+With those lexicons, in regard to classify a document, we can implement a MLP (Multi Layer Perceptron) having as input the following features:
+\begin{itemize}
+    \item \(x_1\) number of positive lexicons;
+    \item \(x_2\) number of negative lexicons;
+    \item \(x_3 = \begin{cases}
+        1 & \text{if } \text{“no”} \in \text{document} \\
+        0 & \text{otherwise}
+    \end{cases}\) 
+    \item \(x_4\) number of 1st and 2nd person pronouns (e.g., "I", "we", "you");
+    \item \(x_5 = \begin{cases}
+        1 & \text{if } \text{“!”} \in \text{document} \\
+        0 & \text{otherwise}
+    \end{cases}\) 
+    \item \(x_6 = \log (\text{number of words in the document})\)
+\end{itemize}
+The output layer will be \(0\) or \(1\).
+
+\subsection{Word meaning and embeddings}
+Texts are mostly represented through words. To represent those words we will use \textbf{word embeddings}, which are positions in fixed-size vector spaces. The idea is to represent words in a way that captures their meanings and relationships. Words with similar meanings should be close together in the vector space, while words with different meanings should be far apart.
+
+A big problem comes from dealing with synonyms (different words with the same meaning) and polysemes (same word with different meanings).
+Synonyms usually share a similar meaning but they can have different connotations or be used in different contexts, it's very unlikely that we will find a “perfect synonym”.
+
+Putting this problems aside for the moment, an important thing fot text classification is to undestand the \textbf{similarities} between words. A common approach is to ask to a pool of peaople to rate the similarity between pairs of words and then average the results.
+
+Another caratheristic of words is their \textbf{relatedness}, which measures how much two words are associated with each other in some way, even if they don't have similar meanings (e.g., "car" and "road" are related but not similar). Related words usually appartain to the same \textbf{semantic field}.
+\begin{definition}[Antonimy]
+    Antonimy is a semantic relation between two words that have opposite meanings (e.g., "hot" and "cold"). In general antonyms are related but not similar.
+\end{definition}
+In general every word seems to vary along 3 different dimensions:
+\begin{itemize}
+    \item \textbf{Valence}: how positive or negative a word is (e.g., "happy" has high valence, "sad" has low valence).
+    \item \textbf{Arousal}: how exciting or calming a word is (e.g., "exciting" has high arousal, "calm" has low arousal).
+    \item \textbf{Dominance}: how controlling or submissive a word is (e.g., "powerful" has high dominance, "weak" has low dominance).
+\end{itemize}
+Using those dimensions we can represent words in a 3D space. This representation can be useful for various NLP tasks, such as sentiment analysis and emotion detection.
+\subsubsection{Sparse vs Dense word representation}
+In sparse word representation a feature is word identity, for example “good” could be a word in position 123. With this approach the exact same word has to be in both training and test set to be recognized. 
+
+On the other hand dense word representation uses word embeddings to represent words in a continuous vector space; in this case “good” could correspond to \([35,3,2,\dots]\). This allows to generalize new unseen words in the test set to known similar words in the training set (usually cosine similarity is used).  
+\begin{definition}[Word-Context Matrix]
+    A word-context matrix \(M = (m)_{ij}\) is \(|V| \times |V|\) matrix where \(V\) is the vocabulary. Each row \(i\) corresponds to a word and the cell \(m_{ij}\) contains the number of times word \(j\) appears in the context of word \(i\).
+    
+    Usually the context is defined as a window of \(k\) words around the target word. For example, with \(k=2\), the context of the word "cat" in the sentence "The cat sat on the mat" would include "The", "sat", "on", and "the".
+\end{definition}
+\subsection{Word2vec}
+\textit{Word2vec} is a framework for learning word embeddings (dense vectors) by training a classifier on a binary prediction task.
+
+Unlike previous methods that relied on counting word co-occurrences (like TF-IDF), \textit{Word2vec} learns embeddings by trying to predict context words. he model does not require manually labeled data. It uses raw text to create its \textbf{own supervision}. It treats a target word $t$ and a neighboring context word $c$ as a \textbf{positive example}, and randomly sampled words from the lexicon as \textbf{negative examples} (noise).
+
+A \textbf{logistic regression classifier} is trained to distinguish between real neighbors and noise. The \textbf{learned weights} of this classifier \textbf{become the word embeddings}.
+
+\paragraph{Mathematical breakdown}
+We define the probability that a word \(c\) is a real context word for \(w\) as
+\begin{equation}
+    \text{P}(+ | w,c) = \sigma (c \cdot w) = \frac{1}{1 + e^{-c \cdot w}}
+\end{equation} 
+And the probability that \(c\) is a noise word as
+\begin{equation}
+    \text{P}(- | w,c) = 1 - \text{P}(+ | w,c) = \sigma (-c \cdot w) = \frac{1}{1 + e^{c \cdot w}}
+\end{equation}
+The goal of the training is:
+\begin{itemize}
+    \item \textbf{Maximize} \(\text{P}(+ | w,c)\) for real context words \(c\) of \(w\).
+    \item \textbf{Minimize} \(\text{P}(+ | w,c')\) for noise words \(c'\).
+\end{itemize}
+The loss function for a single target word \(w\) with context words \(c_\text{pos}\) and noise words \(c_\text{neg}\) is:
+\begin{equation}
+    L_{\text{CE}} = -\left[\log \sigma (c_\text{pos} \cdot w) + \sum_{i=1}^k \log \sigma (-c_{\text{neg}_i} \cdot w)\right]
+\end{equation}
+where \(k\) is an hyperparameter representing the number of negative samples per positive example.
+\paragraph{Window size} The window size is a hyperparameter that defines the number of words that will be considered neighbors on each side of the target word. Different sizes affects the type of semantic relationships captured:
+\begin{itemize}
+    \item \textbf{small window (e.g. \(\approx 2\)):} The model captures \textbf{syntactic similarity}. Nearest neighbors tend to be functionally similar words (e.g. Hogwarts is similar to other schools like Sunnydale).
+    \item \textbf{large window (e.g. \(\approx 5\)):} The model captures \textbf{semantic fields}. Nearest neighbors are words within the same domain (e.g., Hogwarts is similar to Dumbledore or Malfoy).
+\end{itemize}
+\subsection{Part of speech tagging}
+\textbf{Part of speech (POS)} tagging is the process of assigning grammatical categories (parts of speech) to words in a text. Common parts of speech include nouns, verbs, adjectives, adverbs, pronouns, prepositions, conjunctions, and interjections.
+\begin{definition}[Open and closed class words]
+    Open class words are words that can easily accept new members, such as nouns, verbs, adjectives, and adverbs. These categories are open to the addition of new words as language evolves (e.g., "selfie", "blog", "google" as a verb).
+
+    Closed class words, on the other hand, are categories that do not readily accept new members. These include pronouns, prepositions, conjunctions, and determiners. The set of closed class words is relatively fixed and changes very slowly over time. 
+\end{definition}
+POS tagging is important for various NLP tasks, including syntactic parsing, information extraction, and machine translation. It helps in understanding the structure and meaning of sentences by providing information about the grammatical roles of words.
+
+Although very useful, POS tagging can be challenging due to ambiguities in language. In english roughly 15\% of words are ambiguous but, since those 15\% are very common, aprroximately 60\% of the tokens are ambiguous.\\
+To resolve ambiguities, POS taggers often use context and statistical models to determine the most likely tag. At today, for English, we reached 97\% accuracy. Even the baseline method (choosing the most frequent tag for each word) reaches 92\% accuracy.
+\subsection{Named entities}
+Name identity,in its core usage, means anything that can be referred to with a proper name.
+Examples of named entities are:
+\begin{itemize}
+    \item Person (PER): e.g., "Albert Einstein", "Marie Curie"
+    \item Location (LOC): e.g., "New York", "Mount Everest"
+    \item Organization (ORG): e.g., "Google", "United Nations"
+    \item Geo-Political Entity (GPE): e.g., "France", "California"
+\end{itemize}
+In the \textbf{named entity recognition (NER)} task, the goal is to identify and classify named entities in text into predefined categories. In Figure \ref{fig:ner} an example is shown.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/ner.PNG}
+    \caption{Example of Named Entity Recognition (NER)}
+    \label{fig:ner}
+\end{figure}
+NER is useful for various NLP applications, including information extraction, question answering, and sentiment analysis. There are though some difficulties in its implementation:
+\begin{itemize}
+    \item \textbf{Segmentation}: contrary to POS, where each word gets one tag, in NER identifying the boundaries of named entities can be challenging, since entities could be multi-word phrases.
+    \item \textbf{Type ambiguity}: some entities can belong to multiple categories depending on the context (e.g., "Apple" can refer to a fruit or a company).
+\end{itemize}
+NER algorithms are Supervised Learning models trained on a given human-labeled dataset. Common approaches include:
+\begin{itemize}
+    \item Hidden Markov Models (HMMs)
+    \item Conditional Random Fields (CRFs)/Maximum Entropy Markov Models (MEMMs)
+    \item Neural sequence models (RNNs or Transformers)
+    \item Large Language Models (like BERT), finetuned
+\end{itemize}
+\section{Neural Language Models}
+\end{document}

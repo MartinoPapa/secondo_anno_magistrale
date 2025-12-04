@@ -1,0 +1,554 @@
+\documentclass[12pt, a4paper]{article}
+
+% --- PACKAGES ---
+\usepackage[utf8]{inputenc} % Handle UTF-8 encoding
+\usepackage[T1]{fontenc}    % Use modern font encodings
+\usepackage{amsmath}        % AMS math enhancements (for \operatorname)
+\usepackage{amssymb}        % AMS extra symbols (like \mathbb)
+\usepackage[margin=1in]{geometry} % Set 1-inch margins
+\usepackage{amsthm}         % Theorem, definition, etc. environments
+\usepackage{booktabs}       % For professional tables
+\usepackage[hidelinks]{hyperref}       % For hyperlinks (e.g., in a ToC)
+\usepackage{xcolor}         % For colored text
+\usepackage{framed}         % For framed boxes (like blockquotes)
+\usepackage{lmodern}        % Use the Latin Modern font
+\usepackage{bm}             % For bold math symbols
+\usepackage{parskip}        % Use spacing between paragraphs, not indents
+\usepackage{graphicx}
+
+
+% --- CUSTOM ENVIRONMENTS ---
+\renewenvironment{quote}{\begin{framed}\small}{\end{framed}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+
+% --- TITLE AND AUTHOR ---
+\title{Computational Learning}
+\author{Martino Papa, Università di Firenze}
+\date{October 2025}
+
+% --- DOCUMENT START ---
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\part{Foundations of Machine Learning}
+
+\section{Formal Definition of Learning}
+Machine learning (ML) is a field of computer science that gives computers the ability to learn without being explicitly programmed. A widely accepted formal definition by Tom M. Mitchell states:
+
+\begin{quote}
+A computer program A is said to learn from experience D with respect to some class of tasks T and performance measure L, if the performance of A at tasks in T, as measured by L, improves with experience D.
+\end{quote}
+
+This definition is built upon four key elements:
+\begin{itemize}
+    \item \textbf{The Task (T):} The problem the model is intended to solve, such as classification or regression.
+    \item \textbf{The Experience (D):} The data used to train the model. In computational learning, this is typically a dataset $D = \{s_{1}, \ldots, s_{N}\}$ of $N$ samples. We assume samples are \emph{independent and identically distributed (i.i.d.)} from an unknown true data distribution $\tilde{P}(s)$.
+    \item \textbf{The Algorithm (A):} The ML model and its learning procedure. The algorithm selects a function $h^*$ (the hypothesis) from a set of possible functions $\mathcal{H}$, known as the \emph{hypothesis space}.
+    \item \textbf{The Performance Measure (L):} A function $L(h, s)$ that quantifies how well a hypothesis $h$ performs on a sample $s$. This is often a \emph{loss function} (where lower is better), such as Mean Squared Error, or an accuracy metric (where higher is better).
+\end{itemize}
+
+\subsection{Generalization, Overfitting, and Underfitting}
+The primary goal of ML is not to perform well on the data it has seen (the experience $D$), but to \emph{generalize} to new, unseen samples from the true distribution $\tilde{P}(s)$. This ``inductive leap'' is the central challenge of learning.
+
+We distinguish between three types of error:
+\begin{enumerate}
+    \item \textbf{Training Error ($\text{Tr } E$):} The model's performance on the training set $D_{Tr}$. This is the quantity the learning algorithm directly minimizes.
+    \[\text{Tr } E(h) = \frac{1}{|D_{Tr}|} \sum_{s \in D_{Tr}} L(h, s)\]
+    \item \textbf{True Error (Generalization Error):} The model's expected error over the true data distribution $\tilde{P}(s)$. This is what we \emph{want} to minimize, but it is incomputable as $\tilde{P}(s)$ is unknown.
+    \[\text{True } E(h) = \mathbb{E}_{s \sim \tilde{P}}[L(h, s)] = \int L(h, s) d\tilde{P}(s)\]
+    \item \textbf{Test Error ($\text{Test } E$):} An empirical approximation of the $\text{True } E(h)$ calculated on a separate, unseen test set $D_{Test}$.
+    \[\text{Test } E(h) = \frac{1}{|D_{Test}|} \sum_{s' \in D_{Test}} L(h, s')\]
+\end{enumerate}
+
+The relationship between $\text{Tr } E$ and $\text{Test } E$ defines two primary failure modes:
+\begin{itemize}
+    \item \textbf{Underfitting:} Both $\text{Tr } E$ and $\text{Test } E$ are high. The model is too simple (low capacity) and cannot capture the underlying structure of the data.
+    \item \textbf{Overfitting:} $\text{Tr } E$ is low, but $\text{Test } E$ is high. The model is too complex (high capacity) and has ``memorized'' the training data, including its noise, failing to generalize.
+\end{itemize}
+
+\section{Bias-Variance Decomposition}
+The generalization error of a model can be formally decomposed by viewing the learning process as statistical estimation. Let us assume a data-generating process $y = f(x) + \epsilon$, where $f(x)$ is the true, unknown function and $\epsilon$ is random noise with $\mathbb{E}[\epsilon]=0$ and $Var(\epsilon) = \sigma^2$.
+
+Given a new point $x_{0}$, the \emph{expected true error} of an estimator $h^*$ (trained on a dataset $D$) is its expected prediction error w.r.t. all possible training sets $D$ and all possible noisy outputs $y_0$. This error can be decomposed into three components:
+
+\[
+\begin{split}
+\mathbb{E}_{D, y_0}[(y_0 - h^*(x_0))^2] = & \underbrace{{(f(x_0) - \mathbb{E}_D[h^*(x_0)])}^2}_{\text{Bias}^2} \\
+& + \underbrace{\mathbb{E}_D[{(h^*(x_0) - \mathbb{E}_D[h^*(x_0)])}^2]}_{\text{Variance}} \\
+& + \underbrace{\sigma^2}_{\text{Irreducible Error}}
+\end{split}
+\]
+
+\begin{itemize}
+    \item \textbf{Bias:} Measures how far, on average, the model's predictions are from the true function $f(x)$. High bias (simpler models) leads to underfitting.
+    \item \textbf{Variance:} Measures the sensitivity of the model's predictions to the specific training dataset $D$. High variance (complex models) leads to overfitting.
+    \item \textbf{Irreducible Error:} The noise $\sigma^2$ inherent in the data-generating process. This error cannot be reduced by any model.
+\end{itemize}
+This creates the \emph{Bias-Variance Trade-off}: increasing model capacity (e.g.,\ polynomial degree) typically decreases bias but increases variance. The optimal capacity finds the ``sweet spot'' with the lowest combined bias and variance.
+
+\section{A Probabilistic View of Learning}
+We can reframe learning as a problem of density estimation.
+
+\subsection{Maximum Likelihood Estimation (MLE)}
+Instead of minimizing a loss, we can seek the model parameters $\theta$ that maximize the likelihood of observing the training data $D$. Assuming i.i.d. data, the likelihood is:
+\[ P(D|\theta) = \prod_{i=1}^N P(s_i | \theta) \]
+The MLE estimate is the $\theta$ that maximizes this function, or more commonly, its logarithm (the log-likelihood):
+\[ \theta_{\text{MLE}}^* = \operatorname*{argmax}_{\theta} P(D|\theta) = \operatorname*{argmax}_{\theta} \sum_{i=1}^N \log P(s_i | \theta) \]
+Many loss functions are equivalent to MLE under a specific probabilistic assumption. For example, minimizing \textbf{Mean Squared Error (MSE)} in regression is equivalent to finding the MLE of $w$ assuming the data is generated from a Gaussian distribution: $y_i \sim \mathcal{N}(w^T x_i, 1)$.
+
+\subsection{Maximum a Posteriori (MAP) Estimation}
+MLE can overfit. We can introduce a \textbf{prior distribution} $P(\theta)$ that encodes our beliefs about $\theta$ \emph{before} seeing data. Using Bayes' theorem, we can find the \textbf{posterior distribution} $P(\theta|D)$, which represents our updated belief \emph{after} seeing data:
+\[ P(\theta|D) = \frac{P(D|\theta) P(\theta)}{P(D)} \propto P(D|\theta) P(\theta) \]
+The \textbf{MAP estimate} finds the $\theta$ that maximizes this posterior probability:
+\[ \theta_{\text{MAP}}^* = \operatorname*{argmax}_{\theta} P(\theta|D) = \operatorname*{argmax}_{\theta} \left[ \log P(D|\theta) + \log P(\theta) \right] \]
+This is critically important: maximizing the log-posterior is equivalent to minimizing the negative log-likelihood (the loss) plus a negative log-prior term.
+\[ \operatorname*{argmin}_{\theta} \left[ -\log P(D|\theta) - \log P(\theta) \right] \equiv \operatorname*{argmin}_{\theta} \left[ \text{Loss}(\theta) + \text{Regularizer}(\theta) \right] \]
+This establishes a direct link between \emph{priors} and \emph{regularization}:
+\begin{itemize}
+    \item \textbf{L2 Regularization (Ridge Regression):} Equivalent to a zero-mean \textbf{Gaussian prior} on the weights, $P(w) \sim \mathcal{N}(0, \frac{1}{\lambda}I)$. This penalizes large weights: $\lambda ||w||_2^2$.
+    \item \textbf{L1 Regularization (Lasso Regression):} Equivalent to a zero-mean \textbf{Laplace prior} on the weights, $P(w) \sim \text{Laplace}(0, \frac{1}{\lambda}I)$. This encourages sparsity (many weights becoming exactly zero): $\lambda ||w||_1$.
+\end{itemize}
+
+\section{Model Selection and Assessment}
+The \textbf{No Free Lunch Theorem} states that no single ML algorithm is universally superior for all possible tasks. Therefore, we must select a model with an ``inductive bias'' that is appropriate for our specific task. This requires a formal process for \textbf{model selection} (choosing the best model and its hyperparameters) and \textbf{model assessment} (estimating the final model's generalization error).
+
+To do this, we split our data $D$ into three disjoint sets:
+\begin{itemize}
+    \item \textbf{Training Set ($D_{Tr}$):} Used to fit the model parameters (e.g.,\ the weights $w$).
+    \item \textbf{Validation Set ($D_{Val}$):} Used for model selection, i.e.,\ to choose hyperparameters (e.g.,\ the regularization strength $\lambda$, the polynomial degree $p$, or $k$ in k-NN).
+    \item \textbf{Test Set ($D_{Test}$):} Used \emph{only once} at the very end to estimate the generalization error of the final, selected model. The test set must \emph{never} be used for selection or training.
+\end{itemize}
+
+\subsection{Hold-Out Method}
+A simple application of this split:
+\begin{enumerate}
+    \item Split $D \rightarrow D_{Tr}, D_{Val}, D_{Test}$.
+    \item For each combination of hyperparameters $c \in \mathcal{C}$:
+    \begin{itemize}
+        \item Train $h_c$ on $D_{Tr}$.
+        \item Evaluate $\text{Val } E(h_c)$ on $D_{Val}$.
+    \end{itemize}
+    \item Select the best hyperparameters $c^*$ that yielded the lowest $\text{Val } E$.
+    \item (Optional but recommended) Re-train the final model $h_{c^*}^*$ on the combined $D_{Tr} \cup D_{Val}$ dataset.
+    \item Assess the final model by computing $\text{Test } E(h_{c^*}^*)$ on $D_{Test}$.
+\end{enumerate}
+
+\subsection{K-Fold Cross-Validation (CV)}
+The hold-out method can be sensitive to the specific random split, especially with limited data. K-Fold CV provides a more robust estimate.
+\begin{enumerate}
+    \item Partition the training data (e.g.,\ $D_{Tr} \cup D_{Val}$) into $K$ equal-sized folds.
+    \item For $k=1$ to $K$:
+    \begin{itemize}
+        \item Use fold $k$ as the validation set ($D_{Val}^k$).
+        \item Use the remaining $K-1$ folds as the training set ($D_{Tr}^k$).
+        \item Train $h_c$ on $D_{Tr}^k$ and evaluate $\text{Val } E_k(h_c)$ on $D_{Val}^k$.
+    \end{itemize}
+    \item The validation score for hyperparameter $c$ is the average: $\text{Val } E(h_c) = \frac{1}{K} \sum_{k=1}^K \text{Val } E_k(h_c)$.
+\end{enumerate}
+This process is used \emph{inside} the model selection step (step 2) of the hold-out procedure. The test set $D_{Test}$ is still held out for the final assessment.
+
+\part{Linear and Non-Linear Models}
+
+\section{Linear Models}
+
+\subsection{Linear Regression}
+Linear Regression is a fundamental supervised learning algorithm for regression tasks. It models the relationship between an input vector $\bm{x}$ and a scalar output $y$ as a linear combination of (potentially non-linear) basis functions of the input.
+The hypothesis space $\mathcal{H}$ contains functions linear in the parameters $\bm{w}$: $h_w(x) = \bm{w}^T \bm{\phi}(x)$.
+\begin{itemize}
+    \item \textbf{Model:} We predict $\hat{\bm{Y}} = \bm{X}\bm{W}$, where $\bm{X}$ is the $N \times M$ design matrix (with basis functions $\phi(x)$) and $\bm{W}$ is the $M \times C$ weight matrix (for $C$ outputs).
+    \item \textbf{Loss (MSE):} $L(\bm{W}) = ||\bm{Y} - \bm{X}\bm{W}||_F^2 = \operatorname{tr}[(\bm{Y}-\bm{X}\bm{W})^T(\bm{Y}-\bm{X}\bm{W})]$.
+    \item \textbf{Solution (Normal Equations):} The problem is convex and has a unique, closed-form solution found by setting $\nabla_{\bm{W}} L = 0$:
+    \[ \bm{W}^* = (\bm{X}^T \bm{X})^{-1} \bm{X}^T \bm{Y} \]
+    \item \textbf{Ridge Regression (L2):} If $\bm{X}^T \bm{X}$ is non-invertible or to combat overfitting, we add L2 regularization. The solution becomes numerically stable:
+    \[ \bm{W}^* = (\bm{X}^T \bm{X} + \lambda \bm{I})^{-1} \bm{X}^T \bm{Y} \]
+    \item \textbf{Pros and Cons:}
+    \begin{itemize}
+        \item \textbf{Pros:} Simple to implement and interpret. The convex loss function guarantees a unique, global minimum. A closed-form solution (Normal Equations) exists, so no iterative training is needed.
+        \item \textbf{Cons:} Makes a strong assumption of linearity, which is often false. This leads to high bias and underfitting on complex, non-linear problems. Sensitive to outliers.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Logistic Regression}
+Logistic Regression is a linear model for classification. Despite its name, it is not a regression algorithm. It models the probability that an input $\bm{x}$ belongs to a particular class. It is a linear model because it models the \emph{log-odds} (logit) as a linear function.
+\begin{itemize}
+    \item \textbf{Binary (C=2):} The model uses the sigmoid function $\sigma(\cdot)$ to output a probability:
+    \[ P(c=1|x) = \sigma(\bm{w}^T \bm{x} + b) = \frac{1}{1 + e^{-(\bm{w}^T \bm{x} + b)}} \]
+    \item \textbf{Multinomial (C>2):} The model uses the \textbf{softmax} function to output a probability distribution:
+    \[ P(c=k|x) = \frac{e^{\bm{w}_k^T \bm{x} + b_k}}{\sum_{j=1}^C e^{\bm{w}_j^T \bm{x} + b_j}} \]
+    This is derived from modeling $C-1$ log-odds relative to a reference class.
+    \item \textbf{Loss (NLL):} The loss function is the Negative Log-Likelihood (NLL), also known as Cross-Entropy.
+    \[ L(\bm{W}) = - \sum_{i=1}^N \sum_{k=1}^C y_{ik} \log P(c=k|\bm{x}_i, \bm{W}) \]
+    where $y_{ik}$ is 1 if sample $i$ is in class $k$, and 0 otherwise (one-hot encoding).
+    \item \textbf{Training:} The NLL loss is convex, but unlike linear regression, it has no closed-form solution. It must be solved iteratively, typically with \textbf{Gradient Descent (GD)}.
+    \begin{enumerate}
+        \item Start with a random $\bm{W}_0$.
+        \item Iteratively update: $\bm{W}_{t+1} = \bm{W}_t - \alpha \nabla_{\bm{W}} L(\bm{W}_t)$.
+    \end{enumerate}
+    The gradient for a single sample is $\nabla_{\bm{w}_k} L_i = \bm{x}_i (P(c=k|\bm{x}_i) - y_{ik})$.
+    \item \textbf{Pros and Cons:}
+    \begin{itemize}
+        \item \textbf{Pros:} Highly interpretable (coefficients correspond to log-odds). Provides a probabilistic output. The loss function is convex, guaranteeing a global minimum.
+        \item \textbf{Cons:} Assumes a linear decision boundary (high bias). Cannot solve non-linear problems like $\text{XOR}$. Requires an iterative solver (like GD), unlike basic Linear Regression.
+    \end{itemize}
+\end{itemize}
+
+\subsection{The Perceptron}
+The Perceptron is one of the earliest and simplest linear classifiers, introduced by Frank Rosenblatt in 1957. It learns a \emph{separating hyperplane} to divide two classes.
+\begin{itemize}
+    \item \textbf{Model:} $h(x) = \operatorname{sign}(\bm{w}^T \bm{x} + b)$, where $\operatorname{sign}$ is the step function (e.g.,\ -1 if $z<0$, +1 if $z \ge 0$).
+    \item \textbf{Training (Sequential):} The algorithm iterates through the data. For each sample $(\bm{x}_i, y_i)$ (with $y_i \in \{-1, 1\}$):
+    \begin{itemize}
+        \item Predict $y_i^* = \operatorname{sign}(\bm{w}_t^T \bm{x}_i + b_t)$.
+        \item If $y_i \ne y_i^*$ (misclassified), update the weights:
+        \[ \bm{w}_{t+1} = \bm{w}_t + \alpha y_i \bm{x}_i \]
+        \[ b_{t+1} = b_t + \alpha y_i \]
+    \end{itemize}
+    \item \textbf{Properties:} This is \emph{not} gradient descent on a global loss; it's an online algorithm that updates only on errors. The \textbf{Perceptron Convergence Theorem} states that if the training data is linearly separable, the algorithm is \emph{guaranteed} to find \emph{a} separating hyperplane in a finite number of steps.
+    \item \textbf{Pros and Cons:}
+    \begin{itemize}
+        \item \textbf{Pros:} Extremely simple to implement. An ``online'' algorithm that learns one sample at a time. Guaranteed to converge if the data is linearly separable.
+        \item \textbf{Cons:} Fails to converge if the data is not linearly separable. The solution found is not unique and is not guaranteed to be ``good'' (i.e.,\ it doesn't maximize the margin).
+    \end{itemize}
+\end{itemize}
+
+\subsection{Support Vector Machines (SVM)}
+A Support Vector Machine is a linear classifier that goes beyond the Perceptron by finding the \emph{unique} optimal hyperplane that maximizes the \textbf{margin}---the distance to the closest points from either class.
+\begin{itemize}
+    \item \textbf{Hard-Margin SVM:} For linearly separable data.
+    \begin{itemize}
+        \item \textbf{Primal Problem:} We seek to maximize the margin $M = 2/||\bm{w}||$, which is equivalent to minimizing $||\bm{w}||^2$. This gives the convex quadratic programming problem:
+        \[ \min_{\bm{w},b} \frac{1}{2} ||\bm{w}||^2 \quad \text{s.t.} \quad y_i(\bm{w}^T \bm{x}_i + b) \ge 1, \quad \forall i \]
+        \item \textbf{Lagrangian Dual:} We solve this using Lagrange multipliers $\lambda_i$. This leads to the \textbf{dual problem}:
+        \[ \max_{\bm{\lambda}} \left( \sum_{i=1}^N \lambda_i - \frac{1}{2} \sum_{i=1}^N \sum_{j=1}^N \lambda_i \lambda_j y_i y_j (\bm{x}_i^T \bm{x}_j) \right) \]
+        \[ \text{s.t.} \quad \lambda_i \ge 0 \quad \text{and} \quad \sum_{i=1}^N \lambda_i y_i = 0 \]
+        \item \textbf{Support Vectors:} The Karush-Kuhn-Tucker (KKT) conditions imply that $\lambda_i^* > 0$ \emph{only} for the samples that lie exactly on the margin (where $y_i(\bm{w}^T \bm{x}_i + b) = 1$). These are the \textbf{Support Vectors (SVs)}. The final solution $\bm{w}^*$ is a linear combination of \emph{only} these SVs:
+        \[ \bm{w}^* = \sum_{i \in \text{SV}} \lambda_i^* y_i \bm{x}_i \]
+    \end{itemize}
+    \item \textbf{Soft-Margin SVM:} For non-linearly separable data.
+    \begin{itemize}
+        \item We introduce \textbf{slack variables} $\xi_i \ge 0$ for each point. The constraints are ``softened'' to $y_i(\bm{w}^T \bm{x}_i + b) \ge 1 - \xi_i$. $\xi_i > 0$ measures the degree of margin violation.
+        \item \textbf{Primal Problem:} We add a penalty for these violations, controlled by a hyperparameter $C > 0$:
+        \[ \min_{\bm{w},b,\bm{\xi}} \frac{1}{2} ||\bm{w}||^2 + C \sum_{i=1}^N \xi_i \]
+        \item \textbf{Dual Problem:} The dual is identical to the hard-margin case, with one change to the constraints:
+        \[ 0 \le \lambda_i \le C \quad \text{and} \quad \sum_{i=1}^N \lambda_i y_i = 0 \]
+    \end{itemize}
+    \item \textbf{Pros and Cons:}
+    \begin{itemize}
+        \item \textbf{Pros:} Finds the mathematically optimal separating hyperplane (maximum margin), which leads to good generalization. The Kernel Trick allows it to solve complex non-linear problems. Effective in high-dimensional spaces. Robust to outliers when using the soft-margin.
+        \item \textbf{Cons:} Training is computationally expensive, often $O(N^2)$ to $O(N^3)$. Less interpretable than linear/logistic regression. Choosing the right kernel and its hyperparameters (e.g.,\ $C$ and $\sigma$ for RBF) is complex and critical for performance.
+    \end{itemize}
+\end{itemize}
+
+\section{k-Nearest Neighbors (k-NN)}
+k-Nearest Neighbors (k-NN) is a simple, non-parametric, and instance-based algorithm. It is considered a ``lazy'' learner because it does not build an explicit model $f(x)$ during training; it simply stores the entire training dataset.
+\begin{itemize}
+    \item \textbf{Algorithm:} To classify a new point $\bm{x}'$, k-NN finds the $k$ training samples $(\bm{x}_i, y_i)$ closest to $\bm{x}'$ (its ``neighborhood'' $\mathcal{N}_k(\bm{x}')$). The prediction $y^*$ is the majority class (or average, for regression) within this neighborhood.
+    \item \textbf{Hyperparameter $K$:} $K$ controls the bias-variance trade-off.
+    \begin{itemize}
+        \item $K=1$: Zero training error, highly complex boundary, high variance (overfitting).
+        \item $K=N$: Always predicts the global majority class, high bias (underfitting).
+    \end{itemize}
+    \item \textbf{Properties:}
+    \begin{itemize}
+        \item \emph{No Training:} The ``training'' phase is just storing the data $D$.
+        \item \emph{Costly Inference:} Naïve prediction is $O(NM)$ to compute all distances. This can be improved to $O(K \log N)$ with data structures like k-d trees.
+        \item \emph{Curse of Dimensionality:} k-NN performance degrades severely in high-dimensional spaces ($M$ is large). As $M$ increases, all points become sparsely distributed and equidistant, making the ``nearest'' neighbor not very ``near''.
+        \item \emph{Feature Scaling:} k-NN is highly sensitive to the scale of features. Data \emph{must} be normalized (e.g.,\ standard or min-max) before training.
+    \end{itemize}
+    \item \textbf{Pros and Cons:}
+    \begin{itemize}
+        \item \textbf{Pros:} Very simple to understand and implement. No training phase is required. Naturally non-linear and flexible.
+        \item \textbf{Cons:} Inference is very slow and computationally expensive. Suffers severely from the Curse of Dimensionality. Performance is highly dependent on feature scaling and the choice of distance metric. It's a ``lazy'' learner, providing no interpretable ``model'' $f(x)$.
+    \end{itemize}
+\end{itemize}
+
+\part{Overcoming Linearity and Introduction to Neural Networks}
+
+\section{The Limitation of Linear Models and Basis Functions}
+Linear models like the Perceptron and linear SVM can only solve linearly separable problems. The classic counterexample is the \textbf{$\text{XOR}$ problem}, which is not linearly separable.
+
+We can overcome this limitation by transforming the input features $\bm{x} \in \mathbb{R}^M$ into a new, higher-dimensional feature space $\bm{\phi}(\bm{x}) \in \mathbb{R}^{M'}$ using \textbf{basis functions}. The goal is to find a $\phi$ such that the problem becomes linearly separable in the new space.
+\[ h(x) = \bm{w}^T \bm{\phi}(\bm{x}) + b \]
+
+A common choice is the polynomial basis, e.g.,\ $\bm{\phi}(\bm{x}) = [1, x_1, x_2, x_1^2, x_2^2, x_1 x_2]^T$.
+
+\subsection{The Kernel Trick}
+Explicitly computing $\bm{\phi}(\bm{x})$ can be computationally expensive, especially if $M'$ is very large (or infinite).
+
+The \textbf{Kernel Trick} avoids this. We note that the SVM dual problem (and other algorithms) only requires dot products of data points, $\bm{x}_i^T \bm{x}_j$. We can replace this with the dot product in the feature space, $\bm{\phi}(\bm{x}_i)^T \bm{\phi}(\bm{x}_j)$, which can be computed efficiently by a \textbf{kernel function} $K(\bm{x}_i, \bm{x}_j) = \bm{\phi}(\bm{x}_i)^T \bm{\phi}(\bm{x}_j)$.
+
+A common kernel is the \textbf{Radial Basis Function (RBF) Kernel}:
+\[ K(\bm{a}, \bm{b}) = \exp\left(-\frac{||\bm{a}-\bm{b}||^2}{2\sigma^2}\right) \]
+
+The RBF kernel corresponds to an \emph{infinite-dimensional} feature space, as its Taylor expansion $e^{\frac{\bm{a}^T \bm{b}}{\sigma^2}} = \sum_{t=0}^\infty \frac{(\bm{a}^T \bm{b})^t}{(\sigma^2)^t t!}$ shows it is an infinite, weighted sum of all polynomial kernels.
+\begin{itemize}
+    \item \textbf{Pros and Cons of Basis/Kernels:}
+    \begin{itemize}
+        \item \textbf{Pros:} Powerfully extends linear models to solve complex, non-linear problems. The Kernel Trick (especially for SVMs) provides an efficient way to work in infinite-dimensional feature spaces.
+        \item \textbf{Cons:} Choosing the right basis functions or kernel is a difficult, task-dependent hyperparameter. Explicitly using basis functions can lead to an explosion in the number of features ($M' \gg M$). Kernel-based methods (like Kernel SVM) are often $O(N^2)$ to train, which doesn't scale to large datasets.
+    \end{itemize}
+\end{itemize}
+
+
+\section{Multi-Layer Perceptrons (MLP)}
+Instead of manually choosing basis functions $\phi$, an MLP \emph{learns} them. An MLP is a function composed of multiple ``layers'' of neurons.
+\begin{itemize}
+    \item \textbf{Neuron:} A generalization of the Perceptron using a non-linear, differentiable \textbf{activation function} $\sigma(\cdot)$.
+    \[ a = \sigma(\bm{w}^T \bm{x} + b) = \sigma(z) \]
+    where $z = \bm{w}^T \bm{x} + b$ is the pre-activation.
+    \item \textbf{Layer:} A set of $D$ neurons acting in parallel: $\bm{h} = \sigma(\bm{W}\bm{x} + \bm{b})$, where $\bm{W} \in \mathbb{R}^{D \times M}$ and $\bm{b} \in \mathbb{R}^D$.
+    \item \textbf{MLP Architecture:} By stacking layers, the output of one layer becomes the input to the next. A 2-hidden-layer MLP computes:
+    \[ \bm{h}_1 = \sigma_1(\bm{W}_1 \bm{x} + \bm{b}_1) \]
+    \[ \bm{h}_2 = \sigma_2(\bm{W}_2 \bm{h}_1 + \bm{b}_2) \]
+    \[ \bm{y} = \sigma_{out}(\bm{W}_{out} \bm{h}_2 + \bm{b}_{out}) \]
+    The intermediate $\bm{h}_1, \bm{h}_2$ are the learned, adaptive basis functions (or ``hidden representations''). This composition allows MLPs to solve non-linear problems like $\text{XOR}$.
+    \item \textbf{Pros and Cons:}
+    \begin{itemize}
+        \item \textbf{Pros:} Universal approximators, capable of modeling extremely complex non-linear functions. They learn hierarchical features automatically from the data (representation learning). Highly flexible and can be adapted to many data types (images, text, etc.).
+        \item \textbf{Cons:} The loss function is non-convex, leading to challenges with local minima and initialization. Prone to overfitting and require significant regularization (Dropout, L2, Early Stopping). Computationally expensive to train. They are often ``black boxes,'' making them very difficult to interpret. They require careful and extensive hyperparameter tuning (architecture, LR, optimizer, etc.).
+    \end{itemize}
+\end{itemize}
+
+\subsection{Activation Functions}
+The choice of non-linearity $\sigma$ is critical.
+\begin{itemize}
+    \item \textbf{Sigmoid/Tanh:} $\sigma(x) = \frac{1}{1+e^{-x}}$ and $\tanh(x) = 2\sigma(2x)-1$. These ``squashing'' functions were historically popular but suffer from the \emph{vanishing gradient problem}: their derivatives are near zero for large inputs (saturation), which stops learning in deep networks.
+    \item \textbf{ReLU (Rectified Linear Unit):} $\sigma(x) = \max(0, x)$. This is the modern default. It is computationally simple, does not saturate for $x>0$ (preventing vanishing gradients), and tends to produce sparse activations. Its main drawback is the ``dying ReLU'' problem, where neurons can get ``stuck'' outputting zero if their pre-activation is always negative.
+    \item \textbf{LeakyReLU:} $\sigma(x) = \max(\alpha x, x)$ for a small $\alpha>0$ (e.g.,\ 0.01). This is a variant of ReLU that fixes the ``dying'' problem by allowing a small, non-zero gradient for negative inputs.
+\end{itemize}
+
+\subsection{Output Functions and Loss Functions}
+The output layer activation and loss function are chosen jointly based on the task.
+\begin{itemize}
+    \item \textbf{Regression Task:}
+    \begin{itemize}
+        \item \textbf{Output Function:} \textbf{Identity} (linear), $\bm{y} = \bm{W} \bm{h} + \bm{b}$.
+        \item \textbf{Loss Function:} \textbf{Mean Squared Error ($\text{MSE}$)} or Mean Absolute Error ($\text{MAE}$).
+    \end{itemize}
+    \item \textbf{Binary Classification Task:}
+    \begin{itemize}
+        \item \textbf{Output Function:} \textbf{Logistic Sigmoid}, $y = \sigma(\bm{w}^T \bm{h} + b) \in [0, 1]$.
+        \item \textbf{Loss Function:} \textbf{Binary Cross-Entropy ($\text{BCE}$)} (NLL of a Bernoulli distribution).
+    \end{itemize}
+    \item \textbf{Multi-Class Classification Task:}
+    \begin{itemize}
+        \item \textbf{Output Function:} \textbf{Softmax}, $y_k = \frac{e^{z_k}}{\sum_j e^{z_j}}$, which produces a probability distribution over $C$ classes.
+        \item \textbf{Loss Function:} \textbf{Categorical Cross-Entropy ($\text{CCE}$)} (NLL of a Multinomial distribution).
+    \end{itemize}
+\end{itemize}
+
+\section{Training MLPs}
+Training an MLP means finding the parameters $\theta = \{\bm{W}_1, \bm{b}_1, \bm{W}_2, \bm{b}_2, \ldots\}$ that minimize the loss function $L(\theta)$ on the training data. This is done via Gradient Descent.
+
+\subsection{The Backpropagation Algorithm}
+Backpropagation is an efficient algorithm that computes the gradient $\nabla_\theta L$ by applying the chain rule recursively, moving backward from the loss function.
+
+It works by propagating an ``error'' signal (the gradient of the loss w.r.t. a node's output) backward through the network's computational graph. For any parameter $w_{ij}$ in any layer, the chain rule allows us to compute $\frac{\partial L}{\partial w_{ij}}$ by multiplying the local gradients along the path from $L$ to $w_{ij}$. For example, the gradient for a weight $w_{ij}$ in the first hidden layer is:
+\[ \frac{\partial L}{\partial w_{ij}} = \underbrace{\frac{\partial L}{\partial y}}_{\text{Error at output}} \cdot \underbrace{\frac{\partial y}{\partial h_2} \cdot \frac{\partial h_2}{\partial h_1}}_{\text{Propagate back}} \cdot \underbrace{\frac{\partial h_1}{\partial u_i}}_{\text{Activation deriv.}} \cdot \underbrace{\frac{\partial u_i}{\partial w_{ij}}}_{\text{Local gradient}} \]
+
+\subsection{Gradient Descent Strategies}
+The gradient $\nabla_\theta L$ is computed over the \emph{entire} dataset (or a subset).
+\begin{itemize}
+    \item \textbf{Full-Batch GD:} Use all $N$ samples to compute $\nabla_\theta L$. Very stable but computationally expensive and slow to converge.
+    \item \textbf{Sequential (Stochastic) GD (SGD):} Use one sample ($BS=1$) at a time. Updates are very noisy but fast.
+    \item \textbf{Minibatch SGD:} The standard for NNs. Use a small batch of $BS$ samples (e.g.,\ 32) to compute an \emph{estimate} of the true gradient $\nabla_\theta L \approx \frac{1}{BS} \sum_{j=1}^{BS} \nabla_\theta L_j$. This balances stability with computational efficiency, and is well-suited for parallel hardware (GPUs).
+\end{itemize}
+
+\subsection{Optimization Enhancements}
+Vanilla minibatch SGD is often slow. Several techniques are used to speed up convergence:
+\begin{itemize}
+    \item \textbf{Learning Rate (LR) Scheduling:} The LR $\alpha$ is one of the most important hyperparameters. Instead of a fixed $\alpha$, it is common to \emph{decay} it over time (e.g.,\ linearly or exponentially) to allow for fine-tuning as the model approaches a minimum.
+    \item \textbf{Momentum:} This method adds a ``velocity'' term $\bm{v}$ that accumulates an exponentially decaying average of past gradients. This helps the optimizer ``roll'' through small local minima and accelerate in consistent directions.
+    \[ \bm{v}_t = \epsilon \bm{v}_{t-1} + \alpha \nabla_\theta L(\theta_{t-1}) \]
+    \[ \theta_t = \theta_{t-1} - \bm{v}_t \]
+    \item \textbf{Adaptive Learning Rates:} These algorithms maintain a per-parameter learning rate.
+    \begin{itemize}
+        \item \textbf{AdaGrad:} Divides the LR by the square root of the \emph{sum} of all historical squared gradients for that parameter. Good for sparse data, but the LR can decay too quickly.
+        \item \textbf{RMSProp:} Fixes AdaGrad by using an \emph{exponentially decaying average} of squared gradients, preventing the LR from vanishing.
+        \item \textbf{Adam:} The most common choice. It combines the ideas of RMSProp (storing a 2nd-moment vector) and Momentum (storing a 1st-moment vector).
+    \end{itemize}
+\end{itemize}
+
+\subsection{Regularization Techniques for MLPs}
+Given their high capacity, MLPs require strong regularization to prevent overfitting.
+\begin{itemize}
+    \item \textbf{Early Stopping:} The most common and effective regularization. The model's performance is monitored on a separate \textbf{validation set} during training. Training is stopped when the validation error stops improving or begins to increase, and the model parameters from the best-performing epoch are kept.
+    \item \textbf{L2 Regularization (Weight Decay):} A penalty term $\lambda R(\theta)$ is added to the loss function, where $R(\theta) = ||\theta||_2^2$. This ``decays'' the weights during the gradient update ($\theta_{new} = (1-2\alpha\lambda)\theta_{old} - \alpha\nabla_{\theta}L$), preventing them from growing too large.
+    \item \textbf{Dropout:} A powerful and MLP-specific regularizer. During training, at each minibatch, a random fraction (e.g.,\ 50\%) of neurons in a layer are ``dropped out'' (their output is set to zero). This prevents neurons from co-adapting and forces the network to learn redundant representations. It acts as an efficient way of training an ensemble of many ``thinned'' networks.
+\end{itemize}
+
+\section{Theoretical Aspects of MLPs}
+Beyond the practical implementation, several key theoretical results provide insight into \emph{why} MLPs are so powerful and how they function.
+\begin{itemize}
+    \item \textbf{Universal Approximation Theorem (UAT):} A two-layer MLP (i.e.,\ one hidden layer) with a sufficient number of neurons (width) and a non-linear activation function (like sigmoid or ReLU) can approximate \emph{any} continuous function on a compact domain to an arbitrary degree of accuracy. This means MLPs have a very high capacity.
+    \item \textbf{Depth Efficiency:} While UAT proves a \emph{shallow} network is sufficient, it may require an \emph{exponential} number of units to represent certain functions. Deep networks (with multiple hidden layers) can represent the same functions much more efficiently (i.e.,\ with a polynomial number of units). The M-XOR problem is a key example: a shallow net needs $O(2^M)$ gates, while a deep net needs only $O(M)$ gates.
+    \item \textbf{Inductive Bias:} The UAT suggests MLPs have little bias, but in practice, their architecture and training algorithm provide a strong \emph{inductive bias}.
+    \begin{itemize}
+        \item \textbf{Compositionality:} Deep, hierarchical architectures are biased towards learning solutions that are a \emph{composition of simpler functions}. This is a powerful bias that aligns well with the perceived hierarchical structure of natural data (e.g.,\ pixels $\rightarrow$ edges $\rightarrow$ shapes $\rightarrow$ objects).
+        \item \textbf{Implicit Bias of SGD:} The optimization algorithm itself acts as a regularizer. SGD has a \emph{simplicity bias}: it tends to find ``simpler'' solutions (e.g.,\ linear models, low-complexity functions) first, and only finds more complex solutions as training progresses. This is an active area of research.
+    \end{itemize}
+\end{itemize}
+
+\part{Implementing Neural Networks}
+
+\section{The Deep Learning Software Stack}
+
+Modern deep learning is built on a stack of technologies, moving from hardware to high-level programming interfaces.
+
+\begin{itemize}
+    \item \textbf{Hardware:} The foundation, typically consisting of CPUs and, more importantly, \textbf{GPUs (Graphics Processing Units)}. GPUs are essential for their ability to perform massive parallel computations, which are at the heart of matrix multiplications in neural networks.
+
+    \item \textbf{Low-Level Libraries:} These C/C++ libraries provide the direct interface to the hardware. Examples include NVIDIA's \textbf{CUDA} and \textbf{cuDNN} for GPU operations, and \textbf{BLAS} or \textbf{Eigen} for optimized CPU computations.
+
+    \item \textbf{Backends:} These are the core deep learning frameworks, written in Python but built on top of the low-level libraries. They handle the heavy lifting. The main examples are \textbf{TensorFlow}, \textbf{PyTorch}, and \textbf{JAX}.
+
+    \item \textbf{High-Level APIs:} These provide a user-friendly, abstracted interface for building and training models. The most prominent example is \textbf{Keras 3.0}, which can run on top of any of the three major backends.
+\end{itemize}
+
+\section{Automatic Differentiation and Computational Graphs}
+
+A core feature of all modern backends (TensorFlow, PyTorch, JAX) is \textbf{Autograd}, or automatic differentiation.
+
+\subsection{Computational Graph}
+
+A computational graph is a directed acyclic graph (DAG) that represents a function as a series of operations (nodes) and variables (nodes).  
+For example, the loss calculation \(L = (y - \tilde{y})^2\) can be broken down as follows:
+\begin{enumerate}
+    \item \(u = Wx + b\) (operation node)
+    \item \(h = \sigma(u)\) (operation node)
+    \item \(v = q^T h + c\) (operation node)
+    \item \(y = \sigma(v)\) (operation node)
+    \item \(L = (y - \tilde{y})^2\) (final operation node)
+\end{enumerate}
+
+\subsection{Forward and Backward Pass}
+
+\begin{itemize}
+    \item \textbf{Forward Pass:} This is the process of computing the final loss \(L\) by starting from the input \(x\) and executing the operations in the graph in order.
+
+    \item \textbf{Backward Pass (Backpropagation):} This is the core of Autograd. To train the model, we need the gradient of the loss \(L\) with respect to every parameter (e.g., \(W, b, q, c\)). Backpropagation efficiently computes these gradients by starting from the end (\(\frac{\partial L}{\partial L} = 1\)) and recursively applying the chain rule backward through the graph. For example, to find the gradient for \(W\):
+
+    \begin{equation}
+        \frac{\partial L}{\partial W} =
+        \frac{\partial L}{\partial y}
+        \frac{\partial y}{\partial v}
+        \frac{\partial v}{\partial h}
+        \frac{\partial h}{\partial u}
+        \frac{\partial u}{\partial W}
+    \end{equation}
+
+    Backpropagation is efficient because it avoids redundant calculations by storing and reusing intermediate gradients. For example, \(\frac{\partial L}{\partial u}\) is computed once and reused for both \(\frac{\partial L}{\partial W}\) and \(\frac{\partial L}{\partial b}\).
+\end{itemize}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/backward.PNG}
+    \caption{A simple computational graph.}
+\end{figure}
+
+\subsection{Static vs. Dynamic Graphs}
+
+There are two main ways to implement this graph:
+
+\begin{itemize}
+    \item \textbf{Static Graphs (e.g., TensorFlow 1.x):} The entire computational graph is explicitly defined and \emph{compiled} first. Then, data is fed into this compiled graph for execution.
+    \begin{itemize}
+        \item \textbf{Pros:} The graph can be heavily optimized before execution, leading to very efficient performance. It's also easier to serialize and deploy.
+        \item \textbf{Cons:} Difficult to write and debug. Standard Python control flow (like \texttt{if} statements or \texttt{for} loops that depend on data) cannot be used directly and must be replaced with special graph operations.
+    \end{itemize}
+
+    \item \textbf{Dynamic Graphs (e.g., PyTorch, TensorFlow 2.x):} The graph is built on-the-fly, as the forward pass code executes.
+    \begin{itemize}
+        \item \textbf{Pros:} Easier to code and debug, as it feels more ``Pythonic.'' Standard Python control flow can be used, making it ideal for complex, dynamic architectures (e.g., RNNs on variable-length sequences).
+        \item \textbf{Cons:} Slightly slower due to runtime overhead, though this gap has narrowed significantly.
+    \end{itemize}
+
+    \item \textbf{Current Approach:} Most frameworks now use a dynamic approach (\emph{eager execution}) by default, with the option to compile the graph (e.g., \texttt{torch.jit} or \texttt{tf.function}) for performance-critical deployment.
+\end{itemize}
+
+\section{Programming with PyTorch}
+
+PyTorch is a major deep learning backend that uses dynamic computational graphs by default.
+
+\subsection{Key Features}
+
+\begin{itemize}
+    \item \textbf{Tensors:} The core data structure is the \texttt{torch.Tensor}, a multidimensional array similar to a \texttt{numpy.ndarray}.
+    \item \textbf{GPU Support:} Tensors and operations can be seamlessly moved between the CPU and GPU(s).
+    \item \textbf{Automatic Differentiation:} The \texttt{torch.autograd} package provides automatic differentiation.
+    \item \textbf{High-level API:} The \texttt{torch.nn} package provides pre-built layers, losses, and optimizers.
+\end{itemize}
+
+\subsection{Tensors and GPU Usage}
+
+\begin{itemize}
+    \item \textbf{Creation:} Tensors can be created from Python lists, NumPy arrays, or with functions like \texttt{torch.zeros}, \texttt{torch.randn}.
+    \item \textbf{NumPy Bridge:} \texttt{torch.from\_numpy(x)} and \texttt{tensor.numpy()} create tensors/arrays that \emph{share the same underlying memory}. Modifying one will modify the other.
+    \item \textbf{GPU:} You can check for a GPU with \texttt{torch.cuda.is\_available()}. Tensors are moved to the GPU using \texttt{my\_tensor.to("cuda")} or the older \texttt{.cuda()} method. All tensors in an operation must be on the same device.
+\end{itemize}
+
+\subsection{Autograd in PyTorch}
+
+\begin{itemize}
+    \item \textbf{\texttt{requires\_grad}:} To tell PyTorch to track operations for a tensor, set \texttt{requires\_grad=True} (e.g., for model parameters). By default, input tensors do not track gradients.
+    \item \textbf{Graph Execution:} When operations are performed on tensors with \texttt{requires\_grad=True}, PyTorch builds a dynamic graph of \texttt{Function} objects. Each \texttt{Function} implements a \texttt{forward} and \texttt{backward} method. The tensor stores its value in \texttt{.data} and its gradient-computing function in \texttt{.grad\_fn}.
+    \item \textbf{\texttt{loss.backward()}:} When the final scalar loss is computed, calling \texttt{loss.backward()} traverses the graph backward and computes gradients for all tensors with \texttt{requires\_grad=True}.
+    \item \textbf{\texttt{.grad}:} The computed gradients are accumulated in the \texttt{.grad} attribute of each parameter tensor.
+    \item \textbf{Inference:} During validation or testing, gradient calculation is unnecessary and wasteful. It should be disabled using \texttt{with torch.no\_grad():}, which saves time and memory.
+\end{itemize}
+
+\subsection{Building Models with \texttt{torch.nn}}
+
+\begin{itemize}
+    \item \textbf{\texttt{nn.Module}:} This is the base class for all neural network components, including individual layers (\texttt{nn.Linear}, \texttt{nn.Conv2d}) and entire models.
+    \item \textbf{\texttt{nn.Parameter}:} A wrapper for a \texttt{Tensor} that automatically sets \texttt{requires\_grad=True} and registers it as a trainable parameter of its parent module.
+    \item \textbf{Custom Model:} To build a custom model, subclass \texttt{nn.Module}:
+    \begin{enumerate}
+        \item In the \texttt{\_\_init\_\_} method, define all layers (e.g., \texttt{self.fc1 = nn.Linear(...)}). Call \texttt{super().\_\_init\_\_()} first.
+        \item In the \texttt{forward} method, define the computation by passing \texttt{x} through your layers.
+    \end{enumerate}
+    \item \textbf{\texttt{nn.Sequential}:} For simple models where layers are just stacked, \texttt{nn.Sequential} can be used without writing a full class.
+\end{itemize}
+
+\subsection{The Standard Training Loop}
+
+The process of training a PyTorch model involves a standard boilerplate loop:
+
+\begin{enumerate}
+    \item \textbf{Define Model, Loss, Optimizer:}
+    \begin{verbatim}
+net = Net()
+criterion = nn.CrossEntropyLoss()
+optimizer = optim.SGD(net.parameters(), lr=0.001, momentum=0.9)
+    \end{verbatim}
+
+    \item \textbf{Loop over Epochs and Data:} Iterate through the dataset for several epochs.
+    \item \textbf{\texttt{optimizer.zero\_grad()}:} Before each minibatch, zero the gradients from the previous step (since PyTorch accumulates them).
+    \item \textbf{Forward Pass:} \texttt{outputs = net(inputs)}.
+    \item \textbf{Compute Loss:} \texttt{loss = criterion(outputs, labels)}.
+    \item \textbf{Backward Pass:} \texttt{loss.backward()} computes all gradients and stores them in \texttt{param.grad} for each parameter.
+    \item \textbf{Update Weights:} \texttt{optimizer.step()} updates all parameters using their stored gradients according to the optimizer’s logic.
+\end{enumerate}
+
+\subsection{Training vs. Evaluation Mode}
+
+Layers like Dropout and Batch Normalization behave differently during training and inference. You \emph{must} tell the model which mode it is in:
+
+\begin{itemize}
+    \item \texttt{net.train()}: Put the model in training mode (call before training loop).
+    \item \texttt{net.eval()}: Put the model in evaluation mode (call before validation/testing loop).
+\end{itemize}
+
+\section{High-Level APIs (Keras and PyTorch Lightning)}
+
+\begin{itemize}
+    \item \textbf{Keras 3.0:} Keras is a high-level, backend-agnostic API designed for ease of use and rapid prototyping. It provides a simple, \texttt{scikit-learn}-like interface (\texttt{.fit()}, \texttt{.predict()}, \texttt{.compile()}) that hides backend complexity (TensorFlow, PyTorch, or JAX).
+
+    \item \textbf{PyTorch Lightning:} A high-level wrapper for PyTorch. It restructures training by letting the user define a \texttt{LightningModule} (a subclass of \texttt{nn.Module}). The user defines the model in \texttt{\_\_init\_\_}, the \texttt{forward} pass, the \texttt{training\_step} (which computes and returns the loss), and how to \texttt{configure\_optimizers}. Lightning then handles all boilerplate such as training loops, validation, GPU management, and logging.
+\end{itemize}
+
+\end{document}
+% patch nelle reti convoluzionali
